@@ -1,0 +1,141 @@
+{% extends 'agriculture/base.html' %}
+{% block title %}Enter Sensor Data{% endblock %}
+{% block page_title %}🌡️ IoT Sensor Data Entry{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- ── Form ── -->
+  <div class="col-lg-7">
+    <div class="card stat-card p-4">
+      <h5 class="fw-bold mb-1 text-success">Enter Sensor Reading</h5>
+      <p class="text-muted small mb-4">Manually enter IoT sensor values to get irrigation and nutrient recommendations.</p>
+
+      <form method="post" id="sensorForm">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          {{ form.crop.label_tag }}
+          {{ form.crop }}
+          {% if form.crop.errors %}<div class="text-danger small">{{ form.crop.errors }}</div>{% endif %}
+        </div>
+
+        <p class="text-muted small fw-semibold mb-2 mt-3">🌱 Soil & Environment</p>
+        <div class="row g-3">
+          <div class="col-md-4">
+            {{ form.soil_moisture.label_tag }}
+            {{ form.soil_moisture }}
+            <div class="form-text">0 – 100 %</div>
+            {% if form.soil_moisture.errors %}<div class="text-danger small">{{ form.soil_moisture.errors }}</div>{% endif %}
+          </div>
+          <div class="col-md-4">
+            {{ form.temperature.label_tag }}
+            {{ form.temperature }}
+            <div class="form-text">°C</div>
+          </div>
+          <div class="col-md-4">
+            {{ form.humidity.label_tag }}
+            {{ form.humidity }}
+            <div class="form-text">%</div>
+          </div>
+        </div>
+
+        <p class="text-muted small fw-semibold mb-2 mt-4">🧪 Soil Nutrients</p>
+        <div class="row g-3">
+          <div class="col-md-4">
+            {{ form.nitrogen.label_tag }}
+            {{ form.nitrogen }}
+            <div class="form-text">mg/kg</div>
+          </div>
+          <div class="col-md-4">
+            {{ form.phosphorus.label_tag }}
+            {{ form.phosphorus }}
+            <div class="form-text">mg/kg</div>
+          </div>
+          <div class="col-md-4">
+            {{ form.potassium.label_tag }}
+            {{ form.potassium }}
+            <div class="form-text">mg/kg</div>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-md-4">
+            {{ form.ph.label_tag }}
+            {{ form.ph }}
+            <div class="form-text">5.5 – 7.5</div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-success px-4">
+            <i class="bi bi-cpu me-2"></i>Run AI Prediction
+          </button>
+          <button type="button" class="btn btn-outline-secondary" onclick="fillSample()">
+            <i class="bi bi-shuffle me-1"></i>Fill Sample
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Info Panel ── -->
+  <div class="col-lg-5">
+    <!-- Sensor guide -->
+    <div class="card stat-card p-3 mb-3">
+      <h6 class="fw-semibold mb-2 text-success">📡 IoT Sensor Guide</h6>
+      <table class="table table-sm mb-0">
+        <thead class="table-light"><tr><th>Parameter</th><th>Ideal Range</th></tr></thead>
+        <tbody>
+          <tr><td>Soil Moisture</td><td>40 – 70 %</td></tr>
+          <tr><td>Temperature</td><td>20 – 32 °C</td></tr>
+          <tr><td>Humidity</td><td>50 – 80 %</td></tr>
+          <tr><td>Nitrogen (N)</td><td>20 – 60 mg/kg</td></tr>
+          <tr><td>Phosphorus (P)</td><td>10 – 40 mg/kg</td></tr>
+          <tr><td>Potassium (K)</td><td>80 – 200 mg/kg</td></tr>
+          <tr><td>Soil pH</td><td>6.0 – 7.2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- What happens -->
+    <div class="card stat-card p-3">
+      <h6 class="fw-semibold mb-2 text-success">⚙️ What AI does with this data</h6>
+      <div class="d-flex gap-2 align-items-start mb-2">
+        <span class="badge bg-primary mt-1">1</span>
+        <span class="small text-muted"><b>Irrigation Model (Random Forest)</b> — Predicts whether your crop needs water based on moisture, temperature, and humidity.</span>
+      </div>
+      <div class="d-flex gap-2 align-items-start mb-2">
+        <span class="badge bg-warning text-dark mt-1">2</span>
+        <span class="small text-muted"><b>Nutrient Analyzer</b> — Classifies N, P, K levels as Low/Optimal/High and suggests the right fertilizer.</span>
+      </div>
+      <div class="d-flex gap-2 align-items-start">
+        <span class="badge bg-success mt-1">3</span>
+        <span class="small text-muted"><b>pH Advisor</b> — Checks soil acidity and recommends corrective action.</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const samples = [
+  {crop:'Apple',  soil:22.5, temp:31.2, hum:38, n:12.1, p:5.8, k:55, ph:5.8},
+  {crop:'Grape',  soil:65.3, temp:22.5, hum:72, n:35.4, p:18, k:120, ph:6.7},
+  {crop:'Cherry', soil:48.1, temp:26.8, hum:58, n:25,   p:12, k:90,  ph:6.4},
+  {crop:'Tomato', soil:18.3, temp:34,   hum:42, n:8,    p:4,  k:40,  ph:5.5},
+];
+
+function fillSample() {
+  const s = samples[Math.floor(Math.random() * samples.length)];
+  document.querySelector('[name=crop]').value       = s.crop;
+  document.querySelector('[name=soil_moisture]').value = s.soil;
+  document.querySelector('[name=temperature]').value   = s.temp;
+  document.querySelector('[name=humidity]').value      = s.hum;
+  document.querySelector('[name=nitrogen]').value      = s.n;
+  document.querySelector('[name=phosphorus]').value    = s.p;
+  document.querySelector('[name=potassium]').value     = s.k;
+  document.querySelector('[name=ph]').value            = s.ph;
+}
+</script>
+{% endblock %}

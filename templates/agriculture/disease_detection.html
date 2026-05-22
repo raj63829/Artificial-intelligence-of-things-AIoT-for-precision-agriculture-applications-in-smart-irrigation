@@ -1,0 +1,121 @@
+{% extends 'agriculture/base.html' %}
+{% load custom_tags %}
+{% block title %}Disease Detection{% endblock %}
+{% block page_title %}🔬 Plant Disease Detection (CNN){% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Upload Form -->
+  <div class="col-lg-7">
+    <div class="card stat-card p-4">
+      <h5 class="fw-bold mb-1 text-success">Upload Leaf Image</h5>
+      <p class="text-muted small mb-4">Our CNN model analyzes the leaf image and detects diseases with confidence score.</p>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+          {{ form.crop_name.label_tag }}
+          {{ form.crop_name }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Upload Leaf Image</label>
+          <input type="file" name="uploaded_image" accept="image/*" class="form-control" id="imgInput" required>
+          <div class="form-text">Supported: JPG, PNG, JPEG — Max 10MB</div>
+        </div>
+
+        <!-- Preview -->
+        <div class="text-center mb-3" id="previewBox" style="display:none;">
+          <img id="imgPreview" src="" alt="Preview" class="img-fluid rounded shadow-sm" style="max-height:250px;display:block;margin:auto;">
+          <small class="text-muted mt-1 d-block">Image preview</small>
+        </div>
+
+        <button type="submit" class="btn btn-success px-4">
+          <i class="bi bi-search me-2"></i>Analyze Disease
+        </button>
+      </form>
+    </div>
+
+    <!-- Supported classes -->
+    <div class="card stat-card p-3 mt-3">
+      <h6 class="fw-semibold mb-2 text-muted">🌿 Supported Plant-Disease Classes</h6>
+      <div class="row g-2">
+        {% for cls in disease_classes %}
+        <div class="col-12">
+          <div class="d-flex align-items-center gap-2 p-2 rounded" style="background:#f8f9fa;">
+            <span>{% if 'healthy' in cls %}✅{% else %}⚠️{% endif %}</span>
+            <span class="small">{{ cls|format_disease }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Info + Recent -->
+  <div class="col-lg-5">
+    <!-- How it works -->
+    <div class="card stat-card p-3 mb-3">
+      <h6 class="fw-semibold mb-2 text-success">🧠 How CNN Model Works</h6>
+      <div class="d-flex gap-2 align-items-start mb-2">
+        <span class="badge bg-success">1</span>
+        <span class="small text-muted">Leaf image is resized to 224×224 pixels.</span>
+      </div>
+      <div class="d-flex gap-2 align-items-start mb-2">
+        <span class="badge bg-success">2</span>
+        <span class="small text-muted">Pixel values normalized (÷255) and passed through convolutional layers.</span>
+      </div>
+      <div class="d-flex gap-2 align-items-start mb-2">
+        <span class="badge bg-success">3</span>
+        <span class="small text-muted">Feature maps extracted via MaxPooling, Dense layers classify disease.</span>
+      </div>
+      <div class="d-flex gap-2 align-items-start">
+        <span class="badge bg-success">4</span>
+        <span class="small text-muted">Softmax output gives probability per class → top prediction returned.</span>
+      </div>
+      <div class="mt-3 p-2 rounded" style="background:#fff3cd">
+        <small class="text-warning-emphasis">⚠️ <b>Demo Note:</b> If disease_model.h5 is not present, the system uses intelligent rule-based demo predictions for college presentation.</small>
+      </div>
+    </div>
+
+    <!-- Recent detections -->
+    {% if recent %}
+    <div class="card stat-card p-3">
+      <h6 class="fw-semibold mb-2 text-muted">Recent Detections</h6>
+      {% for d in recent %}
+      <a href="{% url 'disease_result' d.pk %}" class="text-decoration-none">
+        <div class="d-flex align-items-center gap-2 mb-2 p-2 rounded" style="background:#f8f9fa;">
+          <div style="width:36px;height:36px;border-radius:6px;overflow:hidden;flex-shrink:0;">
+            <img src="{{ d.uploaded_image.url }}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
+          </div>
+          <div class="flex-grow-1">
+            <div class="small fw-semibold text-dark">{{ d.crop_name }}</div>
+            <div class="text-muted" style="font-size:.72rem;">{{ d.predicted_disease|truncatechars:28 }}</div>
+          </div>
+          <span class="badge {% if d.status == 'healthy' %}bg-success{% else %}bg-danger{% endif %}">
+            {{ d.status|title }}
+          </span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('imgInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = document.getElementById('imgPreview');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    document.getElementById('previewBox').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends 'agriculture/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}📊 AIoT Agriculture Dashboard{% endblock %}
+
+{% block content %}
+<!-- ── Stat Cards ── -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon blue"><i class="bi bi-cpu"></i></div>
+        <div>
+          <div class="fs-3 fw-bold text-dark">{{ total_readings }}</div>
+          <div class="text-muted small">Sensor Readings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon amber"><i class="bi bi-droplet-fill"></i></div>
+        <div>
+          <div class="fs-3 fw-bold text-dark">{{ irrigation_needed }}</div>
+          <div class="text-muted small">Irrigation Alerts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon red"><i class="bi bi-bug-fill"></i></div>
+        <div>
+          <div class="fs-3 fw-bold text-dark">{{ diseases_found }}</div>
+          <div class="text-muted small">Diseases Detected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon green"><i class="bi bi-leaf-fill"></i></div>
+        <div>
+          <div class="fs-3 fw-bold text-dark">{{ healthy_plants }}</div>
+          <div class="text-muted small">Healthy Plants</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Charts Row ── -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card stat-card p-3">
+      <h6 class="fw-semibold mb-3 text-muted">📈 Soil Moisture & Temperature — Last 7 Days</h6>
+      <canvas id="sensorChart" height="110"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card stat-card p-3 h-100">
+      <h6 class="fw-semibold mb-3 text-muted">🌾 Quick Actions</h6>
+      <div class="d-grid gap-2">
+        <a href="{% url 'sensor_input' %}" class="btn btn-success">
+          <i class="bi bi-cpu me-2"></i>Enter Sensor Data
+        </a>
+        <a href="{% url 'disease_detection' %}" class="btn btn-outline-success">
+          <i class="bi bi-camera2 me-2"></i>Disease Detection
+        </a>
+        <a href="{% url 'import_csv' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-file-earmark-arrow-up me-2"></i>Import CSV Dataset
+        </a>
+        <a href="/admin/" class="btn btn-outline-dark" target="_blank">
+          <i class="bi bi-shield-lock me-2"></i>Admin Panel
+        </a>
+      </div>
+      <hr>
+      <div class="p-2 rounded" style="background:var(--green-pale)">
+        <small class="text-success fw-semibold">ℹ️ Getting Started</small><br>
+        <small class="text-muted">1. Import CSV to load sample data<br>2. Enter sensor readings manually<br>3. Upload leaf images for disease detection</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Recent Sensor Readings ── -->
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card stat-card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-semibold mb-0 text-muted">🔬 Recent Sensor Readings</h6>
+        <a href="{% url 'sensor_list' %}" class="btn btn-sm btn-outline-success">View All</a>
+      </div>
+      {% if recent_sensors %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+          <thead class="table-success">
+            <tr>
+              <th>Crop</th><th>Moisture</th><th>Temp</th><th>pH</th><th>Irrigation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in recent_sensors %}
+            <tr>
+              <td><span class="fw-semibold">🌱 {{ s.crop }}</span></td>
+              <td>{{ s.soil_moisture|floatformat:1 }}%</td>
+              <td>{{ s.temperature|floatformat:1 }}°C</td>
+              <td>{{ s.ph|floatformat:2 }}</td>
+              <td>
+                {% if s.irrigation_prediction.irrigation_needed %}
+                  <span class="badge bg-warning text-dark"><i class="bi bi-droplet"></i> Yes</span>
+                {% else %}
+                  <span class="badge bg-success">✓ No</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-4 text-muted">
+        <i class="bi bi-database-x fs-1 d-block mb-2"></i>
+        No readings yet. <a href="{% url 'import_csv' %}">Import CSV</a> or <a href="{% url 'sensor_input' %}">Add manually</a>.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ── Recent Disease Detections ── -->
+  <div class="col-lg-5">
+    <div class="card stat-card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-semibold mb-0 text-muted">🔭 Recent Disease Detections</h6>
+        <a href="{% url 'disease_history' %}" class="btn btn-sm btn-outline-danger">View All</a>
+      </div>
+      {% if recent_diseases %}
+        {% for d in recent_diseases %}
+        <div class="d-flex align-items-center gap-2 mb-2 p-2 rounded" style="background:#f8f9fa;">
+          <div style="width:40px;height:40px;border-radius:8px;overflow:hidden;flex-shrink:0;">
+            <img src="{{ d.uploaded_image.url }}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='https://via.placeholder.com/40x40/d8f3dc/1b4332?text=🌿'">
+          </div>
+          <div class="flex-grow-1 overflow-hidden">
+            <div class="fw-semibold small text-truncate">{{ d.crop_name }}</div>
+            <div class="text-muted" style="font-size:.75rem;">{{ d.predicted_disease|truncatechars:30 }}</div>
+          </div>
+          <span class="badge {% if d.status == 'healthy' %}bg-success{% else %}bg-danger{% endif %} flex-shrink-0">
+            {{ d.status|title }}
+          </span>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="text-center py-4 text-muted">
+        <i class="bi bi-camera-video-off fs-1 d-block mb-2"></i>
+        No images analyzed yet.<br>
+        <a href="{% url 'disease_detection' %}">Upload a leaf image →</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const labels  = {{ chart_labels|safe }};
+const moisture = {{ chart_moisture|safe }};
+const temp    = {{ chart_temp|safe }};
+
+new Chart(document.getElementById('sensorChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [
+      {
+        label: 'Soil Moisture (%)',
+        data: moisture,
+        borderColor: '#2d6a4f', backgroundColor: 'rgba(45,106,79,.12)',
+        fill: true, tension: .4, pointRadius: 4,
+      },
+      {
+        label: 'Temperature (°C)',
+        data: temp,
+        borderColor: '#f4a261', backgroundColor: 'rgba(244,162,97,.08)',
+        fill: true, tension: .4, pointRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      y: { beginAtZero: false, grid: { color: '#f0f4f0' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+{% endblock %}

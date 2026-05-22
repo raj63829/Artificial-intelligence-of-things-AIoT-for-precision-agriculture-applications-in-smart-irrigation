@@ -1,0 +1,83 @@
+{% extends 'agriculture/base.html' %}
+{% load custom_tags %}
+{% block title %}Disease Result{% endblock %}
+{% block page_title %}🔭 Disease Detection Result{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'disease_detection' %}">Disease Detection</a></li>
+    <li class="breadcrumb-item active">Result #{{ detection.pk }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <!-- Image + Result -->
+  <div class="col-lg-5">
+    <div class="card stat-card p-3 text-center">
+      <img src="{{ detection.uploaded_image.url }}" alt="Leaf Image"
+        class="img-fluid rounded shadow" style="max-height:320px;object-fit:contain;">
+      <div class="mt-3">
+        <span class="badge fs-6 px-3 py-2 {% if detection.status == 'healthy' %}bg-success{% else %}bg-danger{% endif %}">
+          {% if detection.status == 'healthy' %}✅ Healthy{% else %}⚠️ Diseased{% endif %}
+        </span>
+        <div class="mt-2 text-muted small">{{ detection.detected_at|date:"d M Y, H:i" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Details -->
+  <div class="col-lg-7">
+    <div class="card stat-card p-4 h-100">
+      <h5 class="fw-bold mb-3">🌱 {{ detection.crop_name }} — Analysis Report</h5>
+
+      <!-- Confidence -->
+      <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="small fw-semibold text-muted">Model Confidence</span>
+          <span class="fw-bold text-success">{{ detection.confidence|floatformat:1 }}%</span>
+        </div>
+        <div class="progress" style="height:14px;border-radius:8px;">
+          <div class="progress-bar bg-success" style="width:{{ detection.confidence }}%"></div>
+        </div>
+      </div>
+
+      <!-- Prediction -->
+      <div class="p-3 rounded mb-3 {% if detection.status == 'healthy' %}alert-irr-no{% else %}alert-irr-yes{% endif %}">
+        <div class="small fw-semibold mb-1">Predicted Class</div>
+        <div class="fw-bold fs-6">{{ detection.predicted_disease|format_disease }}</div>
+      </div>
+
+      <!-- Treatment -->
+      <div class="p-3 rounded" style="background:#f0f9f4;border-left:4px solid #2d6a4f;">
+        <div class="fw-semibold text-success small mb-2">
+          <i class="bi bi-prescription2 me-1"></i>
+          {% if detection.status == 'healthy' %}Care Recommendation{% else %}Treatment Suggestion{% endif %}
+        </div>
+        <div class="small">{{ detection.treatment_suggestion }}</div>
+      </div>
+
+      <!-- Raw label -->
+      <div class="mt-3 p-2 rounded bg-light">
+        <div class="small text-muted"><b>Raw Model Label:</b> {{ detection.predicted_disease }}</div>
+        <div class="small text-muted"><b>Status:</b> {{ detection.get_status_display }}</div>
+        <div class="small text-muted"><b>Confidence Score:</b> {{ detection.confidence }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Actions -->
+<div class="mt-4 d-flex gap-2 flex-wrap">
+  <a href="{% url 'disease_detection' %}" class="btn btn-success">
+    <i class="bi bi-camera2 me-1"></i> Analyze Another Image
+  </a>
+  <a href="{% url 'sensor_input' %}" class="btn btn-outline-success">
+    <i class="bi bi-cpu me-1"></i> Enter Sensor Data
+  </a>
+  <a href="{% url 'disease_history' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-clock-history me-1"></i> Detection History
+  </a>
+</div>
+{% endblock %}

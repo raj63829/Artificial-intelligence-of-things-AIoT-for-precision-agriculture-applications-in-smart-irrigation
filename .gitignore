@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.pyc
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+*.log
+local_settings.py
+media/
+staticfiles/
+static_collected/
+
+# ML Models (use Git LFS or cloud storage instead)
+ml_models/
+*.h5
+*.pkl
+*.pth
+*.pt
+*.onnx
+*.pb
+*.tflite
+
+# Training datasets / images
+plant_images_dataset/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# PDF/Binary docs (store separately)
+*.pdf
+
+# Jupyter Notebooks checkpoints
+.ipynb_checkpoints/
+
+# Coverage
+.coverage
+htmlcov/
+
+# Secrets
+.env
+secrets.py

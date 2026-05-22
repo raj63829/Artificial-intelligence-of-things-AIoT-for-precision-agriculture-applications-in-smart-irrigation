@@ -1,0 +1,40 @@
+{% extends 'agriculture/base.html' %}
+{% load custom_tags %}
+{% block title %}Disease History{% endblock %}
+{% block page_title %}🕐 Disease Detection History{% endblock %}
+{% block content %}
+<div class="card stat-card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-semibold mb-0 text-muted">All CNN Disease Predictions</h6>
+    <a href="{% url 'disease_detection' %}" class="btn btn-sm btn-success">+ New Detection</a>
+  </div>
+  {% if detections %}
+  <div class="row g-3">
+    {% for d in detections %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div style="height:160px;overflow:hidden;border-radius:8px 8px 0 0;">
+          <img src="{{ d.uploaded_image.url }}" class="w-100 h-100" style="object-fit:cover;"
+            onerror="this.src='https://via.placeholder.com/300x160/d8f3dc/1b4332?text=🌿'">
+        </div>
+        <div class="card-body p-3">
+          <div class="d-flex justify-content-between align-items-start">
+            <h6 class="fw-bold mb-1">{{ d.crop_name }}</h6>
+            <span class="badge {% if d.status == 'healthy' %}bg-success{% else %}bg-danger{% endif %}">{{ d.status|title }}</span>
+          </div>
+          <p class="small text-muted mb-1">{{ d.predicted_disease|format_disease }}</p>
+          <p class="small text-muted mb-2">Confidence: <b>{{ d.confidence|floatformat:1 }}%</b></p>
+          <a href="{% url 'disease_result' d.pk %}" class="btn btn-sm btn-outline-success w-100">View Details</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-camera-video-off fs-1 d-block mb-2"></i>
+    No disease detections yet. <a href="{% url 'disease_detection' %}">Upload your first leaf image →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

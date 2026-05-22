@@ -1,0 +1,63 @@
+{% extends 'agriculture/base.html' %}
+{% block title %}All Sensor Readings{% endblock %}
+{% block page_title %}📋 All Sensor Readings{% endblock %}
+{% block content %}
+<div class="card stat-card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h6 class="fw-semibold mb-0 text-muted">Sensor Readings Database</h6>
+    <div class="d-flex gap-2 align-items-center">
+      <form method="get" class="d-flex gap-2">
+        <select name="crop" class="form-select form-select-sm">
+          <option value="">All Crops</option>
+          {% for c in crops %}
+          <option value="{{ c }}" {% if c == selected_crop %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-sm btn-outline-success">Filter</button>
+      </form>
+      <a href="{% url 'sensor_input' %}" class="btn btn-sm btn-success">+ Add</a>
+    </div>
+  </div>
+
+  {% if readings %}
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle table-aiot">
+      <thead>
+        <tr>
+          <th>#</th><th>Crop</th><th>Moisture</th><th>Temp</th><th>Humidity</th>
+          <th>N</th><th>P</th><th>K</th><th>pH</th><th>Irrigation</th><th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in readings %}
+        <tr>
+          <td><a href="{% url 'prediction_detail' r.pk %}">{{ r.pk }}</a></td>
+          <td><span class="fw-semibold">{{ r.crop }}</span></td>
+          <td>{{ r.soil_moisture|floatformat:1 }}%</td>
+          <td>{{ r.temperature|floatformat:1 }}°C</td>
+          <td>{{ r.humidity|floatformat:1 }}%</td>
+          <td>{{ r.nitrogen|floatformat:1 }}</td>
+          <td>{{ r.phosphorus|floatformat:1 }}</td>
+          <td>{{ r.potassium|floatformat:1 }}</td>
+          <td>{{ r.ph|floatformat:2 }}</td>
+          <td>
+            {% if r.irrigation_prediction.irrigation_needed %}
+              <span class="badge bg-warning text-dark">💧 Yes</span>
+            {% else %}
+              <span class="badge bg-success">✓ No</span>
+            {% endif %}
+          </td>
+          <td><small class="text-muted">{{ r.recorded_at|date:"d M, H:i" }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-database-x fs-1 d-block mb-2"></i>
+    No readings found. <a href="{% url 'import_csv' %}">Import CSV</a> or <a href="{% url 'sensor_input' %}">add data manually</a>.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
